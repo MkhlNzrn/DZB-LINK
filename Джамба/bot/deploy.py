@@ -5,7 +5,7 @@ from pathlib import Path
 
 import paramiko
 
-HOST = "194.32.98.62"
+HOST = "185.11.135.206"
 ROOT = Path(__file__).resolve().parent.parent
 BOT = ROOT / "bot"
 SKIP_DIRS = {"bot", "__pycache__", ".git"}
@@ -94,7 +94,7 @@ def main():
             "TAPLINK_DATA=/var/www/dzb/data/taplink.js\n"
             "ADMIN_FILE=/opt/dzb-bot/admin_id\n"
             "TAPLINK_BACKUP=/opt/dzb-bot/taplink.js.bak\n"
-            "SITE_URL=http://194.32.98.62/\n"
+            "SITE_URL=https://dzhambuev.ru/\n"
         )
     sftp.close()
     print("uploaded", flush=True)
@@ -149,7 +149,7 @@ curl -fsS -o /dev/null -D - http://127.0.0.1/data/taplink.js | head -n 12
         print("DEPLOY_FAIL", flush=True)
         sys.exit(code)
     run(client, "journalctl -u dzb-bot -n 15 --no-pager || true")
-    print("SITE_OK http://194.32.98.62/", flush=True)
+    print("SITE_OK https://dzhambuev.ru/", flush=True)
     client.close()
 
 

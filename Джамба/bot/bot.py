@@ -10,7 +10,7 @@ TOKEN = os.environ["BOT_TOKEN"]
 DATA = Path(os.environ.get("TAPLINK_DATA", "/var/www/dzb/data/taplink.js"))
 ALLOWED_PATH = Path(os.environ.get("ALLOWED_FILE", "/opt/dzb-bot/allowed_ids"))
 BACKUP = Path(os.environ.get("TAPLINK_BACKUP", "/opt/dzb-bot/taplink.js.bak"))
-SITE = os.environ.get("SITE_URL", "http://194.32.98.62/")
+SITE = os.environ.get("SITE_URL", "https://dzhambuev.ru/")
 API = "https://api.telegram.org/bot" + TOKEN + "/"
 
 MENU = {

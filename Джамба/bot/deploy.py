@@ -5,7 +5,7 @@ from pathlib import Path
 
 import paramiko
 
-HOST = "185.11.135.206"
+HOST = "147.45.149.248"
 ROOT = Path(__file__).resolve().parent.parent
 BOT = ROOT / "bot"
 SKIP_DIRS = {"bot", "__pycache__", ".git"}
@@ -120,15 +120,42 @@ chmod 644 /opt/dzb-bot/bot.py /opt/dzb-bot/nginx.conf /opt/dzb-bot/dzb-bot.servi
 chmod 600 /opt/dzb-bot/env
 cp /opt/dzb-bot/dzb-bot.service /etc/systemd/system/dzb-bot.service
 mkdir -p /etc/nginx/conf.d
-cp /opt/dzb-bot/nginx.conf /etc/nginx/conf.d/dzb.conf
 rm -f /etc/nginx/sites-enabled/default /etc/nginx/conf.d/default.conf
 python3 -m py_compile /opt/dzb-bot/bot.py
 if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then
   ufw allow 80/tcp
+  ufw allow 443/tcp
 fi
 if systemctl is-active firewalld >/dev/null 2>&1; then
   firewall-cmd --permanent --add-service=http
+  firewall-cmd --permanent --add-service=https
   firewall-cmd --reload
+fi
+if [ -f /etc/letsencrypt/live/dzhambuev.ru/fullchain.pem ] && [ -f /etc/letsencrypt/live/dzhambuev.ru/privkey.pem ]; then
+  cp /opt/dzb-bot/nginx.conf /etc/nginx/conf.d/dzb.conf
+else
+  cat >/etc/nginx/conf.d/dzb.conf <<'EOF'
+server {
+    listen 80 default_server;
+    server_name dzhambuev.ru www.dzhambuev.ru _;
+    root /var/www/dzb;
+    index index.html;
+    charset utf-8;
+    location = / {
+        add_header Cache-Control "no-store";
+        try_files /index.html =404;
+    }
+    location = /index.html {
+        add_header Cache-Control "no-store";
+    }
+    location = /data/taplink.js {
+        add_header Cache-Control "no-store";
+    }
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+EOF
 fi
 nginx -t
 systemctl daemon-reload
@@ -139,8 +166,10 @@ systemctl restart dzb-bot
 sleep 1
 systemctl is-active nginx
 systemctl is-active dzb-bot
-curl -fsS -o /dev/null -w "HTTP %{http_code}\n" http://127.0.0.1/
-curl -fsS -o /dev/null -D - http://127.0.0.1/data/taplink.js | head -n 12
+ss -lntup | grep -E ':80|:443' || true
+curl -fsS -o /dev/null -w "HTTP %{http_code}\n" -H "Host: dzhambuev.ru" http://127.0.0.1/ || true
+curl -kfsS -o /dev/null -w "HTTPS %{http_code}\n" -H "Host: dzhambuev.ru" https://127.0.0.1/ || true
+curl -fsS -o /dev/null -D - -H "Host: dzhambuev.ru" http://127.0.0.1/data/taplink.js | head -n 12 || true
 """
     code = run(client, setup, timeout=600)
     if code != 0:
